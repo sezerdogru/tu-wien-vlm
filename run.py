@@ -1,8 +1,7 @@
 import cv2
 from ultralytics import YOLO,SAM
 from ollama import Client
-import numpy as np   
-from sam import segment 
+import numpy as np    
 from vqa import ask
 
 def main():
@@ -26,7 +25,7 @@ def main():
     latest_objects = []
     latest_frame = None
 
-    print("press 'a' to ask a question, 's' to chat for same picture after pressing 'a' or 'q' to quit.")
+    print("press 'a' to ask a question or 'q' to quit.")
 
     while True:
         ret, frame = cap.read()
@@ -36,15 +35,14 @@ def main():
 
         # YOLO ile nesne tespiti yap
         results = model(frame, verbose=False)  # Hız çıktılarını kapat
-        classes = results[0].boxes.cls.cpu().numpy().astype(int)
-        objects = [model.names[c] for c in classes]
+        objects = [model.names[int(r.cls)] for r in results[0].boxes]
 
         latest_objects = objects
         latest_frame = frame
 
         # Tespit edilen nesneleri ekranda göster
         annotated_frame = results[0].plot()
-        cv2.imshow("YOLO Segment Anything Detection", annotated_frame)
+        cv2.imshow("YOLO11 Segment Detection", annotated_frame)
 
         # Tuş girişini al
         key = cv2.waitKey(1) & 0xFF
@@ -53,15 +51,9 @@ def main():
             break
         elif key == ord("a"):
             print("Question mode activated!")
-            scene_desc = ", ".join(latest_objects) if latest_objects else "No objects detected"
-            image = latest_frame 
+            scene_desc = ", ".join(latest_objects) if latest_objects else "No objects detected" 
 
-            segment(image)  
-
-            ask(latest_frame,scene_desc,ollama)
-
-        elif key == ord("s"):
-            ask(latest_frame,scene_desc,ollama)
+            ask(latest_frame,scene_desc,ollama) 
 
     # Kaynakları serbest bırak
     cap.release()
