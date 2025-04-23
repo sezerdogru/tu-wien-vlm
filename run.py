@@ -1,15 +1,14 @@
 import cv2
-from ultralytics import YOLO,SAM
+from ultralytics import YOLO 
 from ollama import Client
-import numpy as np    
-from vqa import ask
+import numpy as np     
 
 def main():
     # YOLOv8 modelini yükle
-    model = YOLO("yolo11n-seg.pt") 
+    model = YOLO("yolo11s-seg.pt") 
 
     # Webcam aç
-    camera_index = 2
+    camera_index = 0
     cap = cv2.VideoCapture(camera_index)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
@@ -53,7 +52,25 @@ def main():
             print("Question mode activated!")
             scene_desc = ", ".join(latest_objects) if latest_objects else "No objects detected" 
 
-            ask(latest_frame,scene_desc,ollama) 
+            question = input(f"Ask your question:")
+
+            # Frame'i JPEG formatına çevir
+            _, buffer = cv2.imencode(".jpg", latest_frame) 
+            image_bytes = buffer.tobytes()
+
+            # Ollama'ya metin ve görüntü gönder
+            prompt = f"Objects detected: {scene_desc}. {question}"
+            try:
+                response = ollama.generate(
+                    #model="llava-llama3:latest",
+                    model="minicpm-v:latest",
+                    prompt=prompt,
+                    images=[image_bytes]
+                )
+                print(response["response"])
+            except Exception as e:
+                print(f"Ollama error: {e}") 
+
 
     # Kaynakları serbest bırak
     cap.release()
