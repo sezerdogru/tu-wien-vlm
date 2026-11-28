@@ -53,9 +53,11 @@ VLM counting and localization performance was evaluated across varying scene den
 
 ## 🚀 Quick Start
 ```bash
-git clone https://github.com
+git clone https://github.com/sezerdogru/tu-wien-vlm.git
 cd tu-wien-vlm
+
 pip install ultralytics torch torchvision opencv-python
+
 python run.py
 ```
 
